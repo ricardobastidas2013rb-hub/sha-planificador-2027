@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- SheetJS for real Excel Import/Export -->
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
@@ -225,6 +225,44 @@
             <span id="planCountSummary" class="text-xs font-bold text-gray-500">0 servicios</span>
           </div>
 
+          <!-- NEW: PANEL COMPARTIR CON CLIENTE (WHATSAPP + TARJETA PNG) -->
+          <div id="clientSharePanel" class="hidden bg-white rounded-2xl border border-gray-200 p-3.5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-[10px] font-extrabold uppercase tracking-wider text-coke-red">Comunicación con Cliente</p>
+                <p id="shareZoneSummary" class="text-xs font-bold text-charcoal truncate">0 servicios listos</p>
+              </div>
+              <!-- Toggle: Incluir montos ($) — OFF by default -->
+              <label class="inline-flex items-center gap-2 cursor-pointer shrink-0 select-none">
+                <span class="text-[11px] font-semibold text-gray-600">Incluir ($)</span>
+                <div class="relative">
+                  <input type="checkbox" id="toggleIncludeAmounts" class="sr-only peer" />
+                  <div class="w-9 h-5 bg-gray-200 rounded-full peer peer-checked:bg-coke-red transition-colors"></div>
+                  <div class="absolute left-0.5 top-0.5 w-4 h-4 bg-white rounded-full shadow-xs transition-transform peer-checked:translate-x-4"></div>
+                </div>
+              </label>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="shareWhatsApp()"
+                class="flex-1 py-2.5 px-3 bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                <span>WhatsApp</span>
+              </button>
+
+              <button onclick="copyWhatsAppMessage()" title="Copiar texto"
+                class="py-2.5 px-3 bg-gray-100 hover:bg-gray-200 text-charcoal text-xs font-bold rounded-xl transition flex items-center justify-center cursor-pointer">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+              </button>
+
+              <button onclick="generatePNGCard()"
+                class="flex-1 py-2.5 px-3 bg-charcoal hover:bg-black text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+                <i data-lucide="image" class="w-4 h-4"></i>
+                <span>Tarjeta PNG</span>
+              </button>
+            </div>
+          </div>
+
           <!-- Mobile-Friendly Cards List -->
           <div id="planCardsList" class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <!-- Populated by JS -->
@@ -365,7 +403,7 @@
         <button onclick="switchTab('planificar')" data-tab="planificar"
           class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-gray-400 hover:text-charcoal transition cursor-pointer">
           <i data-lucide="calendar-clock" class="w-5 h-5"></i>
-          <span class="text-[10px] font-bold mt-0.5">Por Planificar</span>
+          <span class="text-[10px] font-bold mt-0.5">Servicios</span>
         </button>
 
         <button onclick="switchTab('oc')" data-tab="oc"
@@ -438,6 +476,38 @@
         </div>
       </div>
 
+      <!-- MODAL: VISTA PREVIA TARJETA PNG -->
+      <div id="pngModal" class="hidden absolute inset-0 z-50 bg-black/60 backdrop-blur-xs items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-md max-h-[90%] rounded-t-3xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+          <div class="bg-charcoal text-white px-5 py-3.5 flex items-center justify-between shrink-0">
+            <div>
+              <h3 class="text-sm font-extrabold">Tarjeta Visual para Cliente</h3>
+              <p class="text-[11px] text-white/75">Lista en alta resolución (PNG)</p>
+            </div>
+            <button onclick="closePngModal()" class="p-1 rounded-lg hover:bg-white/20 transition cursor-pointer">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+
+          <div class="p-4 overflow-y-auto bg-canvas flex-1 flex items-center justify-center">
+            <img id="pngPreviewImg" alt="Tarjeta de Servicios SHA x Coca-Cola FEMSA" class="w-full h-auto rounded-xl shadow-md border border-gray-200" />
+          </div>
+
+          <div class="p-4 bg-white border-t border-gray-200 flex items-center gap-2 shrink-0">
+            <button onclick="sharePNGCard()"
+              class="flex-1 py-2.5 px-3 bg-coke-red hover:bg-coke-dark text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+              <span>Compartir Imagen</span>
+            </button>
+            <button onclick="downloadPNGCard()"
+              class="flex-1 py-2.5 px-3 bg-gray-100 hover:bg-gray-200 text-charcoal text-xs font-bold rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Descargar PNG</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- TOAST NOTIFICATION -->
       <div id="toast" class="hidden absolute bottom-20 left-4 right-4 z-50 bg-charcoal text-white px-4 py-3 rounded-2xl shadow-xl items-center gap-2.5 text-xs font-semibold">
         <div class="w-6 h-6 rounded-full bg-coke-red flex items-center justify-center shrink-0">
@@ -453,7 +523,7 @@
     // =========================================================================
     // DATA & STATE
     // =========================================================================
-    const STORAGE_KEY = 'sha_kof_pwa_2027_v2';
+    const STORAGE_KEY = 'sha_kof_pwa_2027_v3';
     const REGIONS_ORDER = [
       'ORIENTE', 'CAPITAL', 'OCCIDENTE', 'CENTRAL',
       'PLANTA VALENCIA', 'PLANTA BARCELONA', 'PLANTA MARACAIBO'
@@ -467,26 +537,43 @@
       { id: 5, anio: 2027, mes: 'DICIEMBRE', region: 'CENTRAL', localidad: 'Maracay', tipo: 'CAPACITACIÓN', tema: 'Primeros Auxilios Básicos', presupuesto: 'P-2026-1220', sesiones: 1, pendientes: 1, pptes: 16, monto: 520.00, estatus: 'PRESUPUESTADO EN ESPERA DE OC', osi: '', oc: '', llegadaOc: '', fechaPlan: '', fechaEjec: '', observacion: 'Monto similar para probar ±10%.' },
       { id: 6, anio: 2027, mes: 'ENERO', region: 'ORIENTE', localidad: 'Puerto Ordaz', tipo: 'SERVICIO TÉCNICO', tema: 'Certificación de Grúas y Sistemas de Izaje', presupuesto: 'P-2027-0104', sesiones: 1, pendientes: 1, pptes: 4, monto: 2450.00, estatus: 'POR PLANIFICAR', osi: '', oc: '5500081201', llegadaOc: '2026-12-08', fechaPlan: '', fechaEjec: '', observacion: 'Prioridad Q1.' },
       { id: 7, anio: 2027, mes: 'ENERO', region: 'ORIENTE', localidad: 'Maturín', tipo: 'CAPACITACIÓN', tema: 'Trabajos en Altura y Uso de Arneses', presupuesto: 'P-2027-0112', sesiones: 1, pendientes: 1, pptes: 16, monto: 1280.00, estatus: 'POR PLANIFICAR', osi: '', oc: '5500081244', llegadaOc: '2026-12-10', fechaPlan: '', fechaEjec: '', observacion: '' },
-      { id: 8, anio: 2027, mes: 'ENERO', region: 'CAPITAL', localidad: 'Guarenas', tipo: 'CAPACITACIÓN', tema: 'Liderazgo en Seguridad Industrial', presupuesto: 'P-2027-0201', sesiones: 2, pendientes: 2, pptes: 32, monto: 2800.00, estatus: 'POR PLANIFICAR', osi: '', oc: '5500081311', llegadaOc: '2026-12-05', fechaPlan: '', fechaEjec: '', observacion: 'Auditorio disponible.' },
-      { id: 9, anio: 2027, mes: 'ENERO', region: 'OCCIDENTE', localidad: 'Valera', tipo: 'CAPACITACIÓN', tema: 'Manejo Defensivo para Rutas de Distribución', presupuesto: 'P-2027-0302', sesiones: 1, pendientes: 1, pptes: 20, monto: 1450.00, estatus: 'POR PLANIFICAR', osi: '', oc: '5500081402', llegadaOc: '2026-12-09', fechaPlan: '', fechaEjec: '', observacion: '' },
-      { id: 10, anio: 2027, mes: 'ENERO', region: 'CENTRAL', localidad: 'San Carlos', tipo: 'CAPACITACIÓN', tema: 'Manejo de Materiales Peligrosos (MATPEL)', presupuesto: 'P-2027-0401', sesiones: 2, pendientes: 2, pptes: 22, monto: 2100.00, estatus: 'POR PLANIFICAR', osi: '', oc: '5500081501', llegadaOc: '2026-12-07', fechaPlan: '', fechaEjec: '', observacion: '' },
-      { id: 11, anio: 2027, mes: 'ENERO', region: 'PLANTA VALENCIA', localidad: 'Valencia', tipo: 'CAPACITACIÓN', tema: 'Bloqueo y Etiquetado de Energías (LOTO)', presupuesto: 'P-2027-0501', sesiones: 2, pendientes: 2, pptes: 30, monto: 2950.00, estatus: 'POR PLANIFICAR', osi: '', oc: '5500081610', llegadaOc: '2026-12-06', fechaPlan: '', fechaEjec: '', observacion: '' },
-      { id: 12, anio: 2027, mes: 'ENERO', region: 'PLANTA BARCELONA', localidad: 'Barcelona', tipo: 'SERVICIO TÉCNICO', tema: 'Medición de Iluminación y Ruido Ocupacional', presupuesto: 'P-2027-0602', sesiones: 2, pendientes: 2, pptes: 8, monto: 3650.00, estatus: 'POR PLANIFICAR', osi: '', oc: '5500081701', llegadaOc: '2026-12-04', fechaPlan: '', fechaEjec: '', observacion: '' },
-      { id: 13, anio: 2027, mes: 'ENERO', region: 'PLANTA MARACAIBO', localidad: 'Maracaibo', tipo: 'CAPACITACIÓN', tema: 'Prevención de Riesgos Eléctricos', presupuesto: 'P-2027-0703', sesiones: 2, pendientes: 2, pptes: 20, monto: 3100.00, estatus: 'POR PLANIFICAR', osi: '', oc: '5500081802', llegadaOc: '2026-12-09', fechaPlan: '', fechaEjec: '', observacion: '' },
-      { id: 14, anio: 2027, mes: 'ENERO', region: 'PLANTA BARCELONA', localidad: 'Barcelona', tipo: 'CAPACITACIÓN', tema: 'Espacios Confinados y Rescate', presupuesto: 'P-2027-0609', sesiones: 2, pendientes: 0, pptes: 16, monto: 2600.00, estatus: 'EN PROCESO', osi: 'OSI-2027-0018', oc: '5500081004', llegadaOc: '2026-11-22', fechaPlan: '2027-01-12', fechaEjec: '', observacion: 'Instructor asignado.' },
-      { id: 15, anio: 2026, mes: 'DICIEMBRE', region: 'PLANTA MARACAIBO', localidad: 'Maracaibo', tipo: 'CAPACITACIÓN', tema: 'Uso Correcto de EPP', presupuesto: 'P-2026-0992', sesiones: 1, pendientes: 0, pptes: 25, monto: 980.00, estatus: 'EJECUTADO Y FACTURADO', osi: 'OSI-2026-0340', oc: '5500079912', llegadaOc: '2026-10-28', fechaPlan: '2026-11-18', fechaEjec: '2026-11-18', observacion: '' }
+      { id: 8, anio: 2027, mes: 'ENERO', region: 'ORIENTE', localidad: 'El Tigre', tipo: 'CAPACITACIÓN', tema: 'Prevención y Control de Incendios', presupuesto: 'P-2027-0118', sesiones: 1, pendientes: 1, pptes: 20, monto: 920.00, estatus: 'POR PLANIFICAR', osi: '', oc: '5500081260', llegadaOc: '2026-12-12', fechaPlan: '', fechaEjec: '', observacion: '' },
+      { id: 9, anio: 2027, mes: 'ENERO', region: 'CAPITAL', localidad: 'Guarenas', tipo: 'CAPACITACIÓN', tema: 'Liderazgo en Seguridad Industrial', presupuesto: 'P-2027-0201', sesiones: 2, pendientes: 2, pptes: 32, monto: 2800.00, estatus: 'POR PLANIFICAR', osi: '', oc: '5500081311', llegadaOc: '2026-12-05', fechaPlan: '', fechaEjec: '', observacion: 'Auditorio disponible.' },
+      { id: 10, anio: 2027, mes: 'ENERO', region: 'CAPITAL', localidad: 'La Yaguara', tipo: 'SERVICIO TÉCNICO', tema: 'Evaluación Ergonómica de Puestos de Trabajo', presupuesto: 'P-2027-0209', sesiones: 1, pendientes: 1, pptes: 10, monto: 1650.00, estatus: 'POR PLANIFICAR', osi: '', oc: '5500081335', llegadaOc: '2026-12-11', fechaPlan: '', fechaEjec: '', observacion: '' },
+      { id: 11, anio: 2027, mes: 'ENERO', region: 'OCCIDENTE', localidad: 'Valera', tipo: 'CAPACITACIÓN', tema: 'Manejo Defensivo para Rutas de Distribución', presupuesto: 'P-2027-0302', sesiones: 1, pendientes: 1, pptes: 20, monto: 1450.00, estatus: 'POR PLANIFICAR', osi: '', oc: '5500081402', llegadaOc: '2026-12-09', fechaPlan: '', fechaEjec: '', observacion: '' },
+      { id: 12, anio: 2027, mes: 'ENERO', region: 'CENTRAL', localidad: 'San Carlos', tipo: 'CAPACITACIÓN', tema: 'Manejo de Materiales Peligrosos (MATPEL)', presupuesto: 'P-2027-0401', sesiones: 2, pendientes: 2, pptes: 22, monto: 2100.00, estatus: 'POR PLANIFICAR', osi: '', oc: '5500081501', llegadaOc: '2026-12-07', fechaPlan: '', fechaEjec: '', observacion: '' },
+      { id: 13, anio: 2027, mes: 'ENERO', region: 'PLANTA VALENCIA', localidad: 'Valencia', tipo: 'CAPACITACIÓN', tema: 'Bloqueo y Etiquetado de Energías (LOTO)', presupuesto: 'P-2027-0501', sesiones: 2, pendientes: 2, pptes: 30, monto: 2950.00, estatus: 'POR PLANIFICAR', osi: '', oc: '5500081610', llegadaOc: '2026-12-06', fechaPlan: '', fechaEjec: '', observacion: '' },
+      { id: 14, anio: 2027, mes: 'ENERO', region: 'PLANTA VALENCIA', localidad: 'Valencia', tipo: 'SERVICIO TÉCNICO', tema: 'Termografía de Tableros Eléctricos', presupuesto: 'P-2027-0508', sesiones: 1, pendientes: 1, pptes: 6, monto: 1840.00, estatus: 'POR PLANIFICAR', osi: '', oc: '5500081622', llegadaOc: '2026-12-14', fechaPlan: '', fechaEjec: '', observacion: '' },
+      { id: 15, anio: 2027, mes: 'ENERO', region: 'PLANTA BARCELONA', localidad: 'Barcelona', tipo: 'SERVICIO TÉCNICO', tema: 'Medición de Iluminación y Ruido Ocupacional', presupuesto: 'P-2027-0602', sesiones: 2, pendientes: 2, pptes: 8, monto: 3650.00, estatus: 'POR PLANIFICAR', osi: '', oc: '5500081701', llegadaOc: '2026-12-04', fechaPlan: '', fechaEjec: '', observacion: '' },
+      { id: 16, anio: 2027, mes: 'ENERO', region: 'PLANTA BARCELONA', localidad: 'Barcelona', tipo: 'CAPACITACIÓN', tema: 'Certificación de Operadores de Montacargas', presupuesto: 'P-2027-0605', sesiones: 1, pendientes: 1, pptes: 18, monto: 1320.00, estatus: 'POR PLANIFICAR', osi: '', oc: '5500081715', llegadaOc: '2026-12-11', fechaPlan: '', fechaEjec: '', observacion: '' },
+      { id: 17, anio: 2027, mes: 'ENERO', region: 'PLANTA BARCELONA', localidad: 'Barcelona', tipo: 'SERVICIO TÉCNICO', tema: 'Estudio de Compatibilidad de Químicos', presupuesto: 'P-2027-0607', sesiones: 1, pendientes: 1, pptes: 4, monto: 1150.00, estatus: 'POR PLANIFICAR', osi: '', oc: '5500081728', llegadaOc: '2026-12-15', fechaPlan: '', fechaEjec: '', observacion: '' },
+      { id: 18, anio: 2027, mes: 'ENERO', region: 'PLANTA MARACAIBO', localidad: 'Maracaibo', tipo: 'CAPACITACIÓN', tema: 'Prevención de Riesgos Eléctricos', presupuesto: 'P-2027-0703', sesiones: 2, pendientes: 2, pptes: 20, monto: 3100.00, estatus: 'POR PLANIFICAR', osi: '', oc: '5500081802', llegadaOc: '2026-12-09', fechaPlan: '', fechaEjec: '', observacion: '' },
+      { id: 19, anio: 2027, mes: 'ENERO', region: 'PLANTA BARCELONA', localidad: 'Barcelona', tipo: 'CAPACITACIÓN', tema: 'Espacios Confinados y Rescate', presupuesto: 'P-2027-0609', sesiones: 2, pendientes: 0, pptes: 16, monto: 2600.00, estatus: 'EN PROCESO', osi: 'OSI-2027-0018', oc: '5500081004', llegadaOc: '2026-11-22', fechaPlan: '2027-01-12', fechaEjec: '', observacion: 'Instructor asignado.' },
+      { id: 20, anio: 2027, mes: 'ENERO', region: 'CAPITAL', localidad: 'Guarenas', tipo: 'SERVICIO TÉCNICO', tema: 'Inspección de Sistemas Contra Incendios', presupuesto: 'P-2027-0215', sesiones: 1, pendientes: 0, pptes: 5, monto: 1900.00, estatus: 'EN PROCESO', osi: 'OSI-2027-0024', oc: '5500081110', llegadaOc: '2026-11-29', fechaPlan: '2027-01-18', fechaEjec: '', observacion: '' },
+      { id: 21, anio: 2026, mes: 'DICIEMBRE', region: 'ORIENTE', localidad: 'Cumaná', tipo: 'CAPACITACIÓN', tema: 'Brigadas de Emergencia Nivel I', presupuesto: 'P-2026-0988', sesiones: 1, pendientes: 0, pptes: 20, monto: 1120.00, estatus: 'EJECUTADO', osi: 'OSI-2026-0332', oc: '5500079800', llegadaOc: '2026-10-20', fechaPlan: '2026-12-02', fechaEjec: '2026-12-02', observacion: 'Pendiente cierre factura.' },
+      { id: 22, anio: 2026, mes: 'DICIEMBRE', region: 'PLANTA MARACAIBO', localidad: 'Maracaibo', tipo: 'CAPACITACIÓN', tema: 'Uso Correcto de EPP', presupuesto: 'P-2026-0992', sesiones: 1, pendientes: 0, pptes: 25, monto: 980.00, estatus: 'EJECUTADO Y FACTURADO', osi: 'OSI-2026-0340', oc: '5500079912', llegadaOc: '2026-10-28', fechaPlan: '2026-11-18', fechaEjec: '2026-11-18', observacion: '' }
     ];
 
     let services = [];
     let selectedRegion = 'TODAS';
+    let lastGeneratedPngDataUrl = '';
+    let lastGeneratedPngFilename = 'SHA_KOF_Servicios.png';
 
     function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        services = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(SAMPLE_DATA));
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            services = parsed;
+            return;
+          }
+        }
       } catch (e) {
-        services = JSON.parse(JSON.stringify(SAMPLE_DATA));
+        // Si localStorage falla o está corrupto, usamos los datos de demostración
       }
+      services = JSON.parse(JSON.stringify(SAMPLE_DATA));
+      saveData();
     }
 
     function saveData() {
@@ -684,25 +771,19 @@
     }
 
     function renderPlanList() {
-      const loc = document.getElementById('planLocality').value;
-      const status = document.getElementById('planStatus').value;
-      const tipo = document.getElementById('planType').value;
-      const q = document.getElementById('planSearch').value.trim().toLowerCase();
-
-      const filtered = services.filter(s => {
-        if (selectedRegion !== 'TODAS' && normalizeRegion(s.region) !== selectedRegion) return false;
-        if (status !== 'TODOS' && s.estatus !== status) return false;
-        if (loc !== 'TODAS' && (s.localidad || '').trim() !== loc) return false;
-        if (tipo !== 'TODOS' && (s.tipo || '').toUpperCase() !== tipo) return false;
-        if (q) {
-          const hay = [s.tema, s.presupuesto, s.oc, s.osi, s.localidad, s.region].join(' ').toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-
+      const filtered = getFilteredServices();
       const totalUsd = filtered.reduce((a, b) => a + (Number(b.monto) || 0), 0);
       document.getElementById('planCountSummary').textContent = `${filtered.length} servicios · ${formatUSD(totalUsd)}`;
+
+      // Update Client Share Panel visibility & label
+      const sharePanel = document.getElementById('clientSharePanel');
+      if (filtered.length > 0) {
+        sharePanel.classList.remove('hidden');
+        const zoneLabel = getActiveZoneLabel();
+        document.getElementById('shareZoneSummary').textContent = `${filtered.length} servicio${filtered.length === 1 ? '' : 's'} en ${zoneLabel}`;
+      } else {
+        sharePanel.classList.add('hidden');
+      }
 
       const list = document.getElementById('planCardsList');
       if (!filtered.length) {
@@ -759,24 +840,329 @@
       lucide.createIcons();
     }
 
+    function getFilteredServices() {
+      const loc = document.getElementById('planLocality').value;
+      const status = document.getElementById('planStatus').value;
+      const tipo = document.getElementById('planType').value;
+      const q = document.getElementById('planSearch').value.trim().toLowerCase();
+
+      return services.filter(s => {
+        if (selectedRegion !== 'TODAS' && normalizeRegion(s.region) !== selectedRegion) return false;
+        if (status !== 'TODOS' && s.estatus !== status) return false;
+        if (loc !== 'TODAS' && (s.localidad || '').trim() !== loc) return false;
+        if (tipo !== 'TODOS' && (s.tipo || '').toUpperCase() !== tipo) return false;
+        if (q) {
+          const hay = [s.tema, s.presupuesto, s.oc, s.osi, s.localidad, s.region].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function getActiveZoneLabel() {
+      const loc = document.getElementById('planLocality').value;
+      if (selectedRegion !== 'TODAS' && loc !== 'TODAS') return `${selectedRegion} (${loc})`;
+      if (selectedRegion !== 'TODAS') return selectedRegion;
+      if (loc !== 'TODAS') return loc;
+      return 'TODAS LAS REGIONES';
+    }
+
     // =========================================================================
-    // MODAL: PLANIFICAR -> OSI
+    // CLIENT COMMUNICATION: WHATSAPP & HIGH-RES PNG CARD
     // =========================================================================
+    function buildWhatsAppMessage() {
+      const filtered = getFilteredServices();
+      const includeAmounts = document.getElementById('toggleIncludeAmounts').checked;
+      const zone = getActiveZoneLabel();
+      const today = new Date().toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      const totalUsd = filtered.reduce((a, b) => a + (Number(b.monto) || 0), 0);
+
+      let lines = [
+        `*SHA de Venezuela | Servicios Disponibles para Planificar*`,
+        `📍 *Zona:* ${zone}`,
+        `📅 *Al:* ${today}`,
+        ``
+      ];
+
+      filtered.forEach((s, idx) => {
+        lines.push(`${idx + 1}. *${s.tipo || 'SERVICIO'}* — ${s.tema || 'Sin título'}`);
+        const details = [];
+        if (s.oc) details.push(`OC: ${s.oc}`);
+        if (s.presupuesto) details.push(`Ppto: ${s.presupuesto}`);
+        if (s.sesiones) details.push(`${s.sesiones} ses.${s.pptes ? ` (${s.pptes} pptes)` : ''}`);
+        if (includeAmounts) details.push(`Monto: ${formatUSD(s.monto)}`);
+        if (details.length) lines.push(`   • ${details.join(' | ')}`);
+        lines.push(``);
+      });
+
+      const footerTotal = includeAmounts
+        ? `Total disponibles: ${filtered.length} servicio${filtered.length === 1 ? '' : 's'} (${formatUSD(totalUsd)}).`
+        : `Total disponibles: ${filtered.length} servicio${filtered.length === 1 ? '' : 's'}.`;
+
+      lines.push(`_${footerTotal} Indíquenos cuál desea agendar y la fecha tentativa para emitir la OSI._`);
+      return lines.join('\n');
+    }
+
+    function shareWhatsApp() {
+      const filtered = getFilteredServices();
+      if (!filtered.length) return showToast('No hay servicios en la lista para compartir.');
+      const msg = buildWhatsAppMessage();
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function copyWhatsAppMessage() {
+      const filtered = getFilteredServices();
+      if (!filtered.length) return showToast('No hay servicios para copiar.');
+      const msg = buildWhatsAppMessage();
+      const ta = document.createElement('textarea');
+      ta.value = msg;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Mensaje copiado al portapapeles.');
+      } catch (e) {
+        showToast('No se pudo copiar automáticamente.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const words = String(text || '').split(' ');
+      const lines = [];
+      let current = '';
+      words.forEach(w => {
+        const test = current ? `${current} ${w}` : w;
+        if (ctx.measureText(test).width > maxWidth && current) {
+          lines.push(current);
+          current = w;
+        } else {
+          current = test;
+        }
+      });
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function generatePNGCard() {
+      const filtered = getFilteredServices();
+      if (!filtered.length) return showToast('No hay servicios para generar la tarjeta.');
+
+      const includeAmounts = document.getElementById('toggleIncludeAmounts').checked;
+      const zone = getActiveZoneLabel();
+      const today = new Date().toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      const totalUsd = filtered.reduce((a, b) => a + (Number(b.monto) || 0), 0);
+
+      const maxVisible = 10;
+      const visibleItems = filtered.slice(0, maxVisible);
+      const extraCount = filtered.length - visibleItems.length;
+
+      const W = 720;
+      const scale = 2;
+      const headerH = 148;
+      const rowH = 84;
+      const extraH = extraCount > 0 ? 44 : 0;
+      const footerH = 88;
+      const pad = 28;
+      const H = headerH + pad + (visibleItems.length * (rowH + 12)) + extraH + footerH + 16;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W * scale;
+      canvas.height = H * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+
+      // Background
+      ctx.fillStyle = '#F4F5F7';
+      ctx.fillRect(0, 0, W, H);
+
+      // Header Red Banner
+      const grad = ctx.createLinearGradient(0, 0, W, headerH);
+      grad.addColorStop(0, '#F40009');
+      grad.addColorStop(1, '#C40007');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, headerH);
+
+      // Decorative subtle circle
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      ctx.beginPath();
+      ctx.arc(W - 50, 20, 110, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Header Texts
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.font = '700 13px Inter, system-ui, sans-serif';
+      ctx.fillText('SHA DE VENEZUELA  ×  COCA-COLA FEMSA', pad, 38);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 26px Inter, system-ui, sans-serif';
+      ctx.fillText('Servicios Disponibles para Planificar', pad, 76);
+
+      // Zone & Date pills in header
+      ctx.fillStyle = 'rgba(255,255,255,0.18)';
+      drawRoundedRect(ctx, pad, 94, W - pad * 2, 34, 10);
+      ctx.fill();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 14px Inter, system-ui, sans-serif';
+      ctx.fillText(`Zona: ${zone}`, pad + 14, 116);
+      ctx.textAlign = 'right';
+      ctx.font = '600 13px Inter, system-ui, sans-serif';
+      ctx.fillText(`Fecha: ${today}`, W - pad - 14, 116);
+      ctx.textAlign = 'left';
+
+      // Rows
+      let y = headerH + pad;
+      visibleItems.forEach((s, i) => {
+        // Card white bg
+        ctx.fillStyle = '#FFFFFF';
+        drawRoundedRect(ctx, pad, y, W - pad * 2, rowH, 14);
+        ctx.fill();
+        ctx.strokeStyle = '#E5E7EB';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Left red accent bar
+        ctx.fillStyle = s.tipo === 'SERVICIO TÉCNICO' ? '#111827' : '#F40009';
+        drawRoundedRect(ctx, pad, y, 6, rowH, 4);
+        ctx.fill();
+
+        // Index + Type badge
+        ctx.fillStyle = s.tipo === 'SERVICIO TÉCNICO' ? '#111827' : '#F40009';
+        ctx.font = '800 11px Inter, system-ui, sans-serif';
+        ctx.fillText(`${i + 1}. ${s.tipo || 'SERVICIO'}`, pad + 18, y + 24);
+
+        // Optional Amount on right
+        if (includeAmounts) {
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#111827';
+          ctx.font = '800 16px Inter, system-ui, sans-serif';
+          ctx.fillText(formatUSD(s.monto), W - pad - 16, y + 28);
+          ctx.textAlign = 'left';
+        }
+
+        // Tema (wrapped max 1 line truncated cleanly)
+        ctx.fillStyle = '#111827';
+        ctx.font = '700 15px Inter, system-ui, sans-serif';
+        const maxTemaW = includeAmounts ? (W - pad * 2 - 140) : (W - pad * 2 - 36);
+        const temaLines = wrapCanvasText(ctx, s.tema || 'Servicio', maxTemaW);
+        const displayTema = temaLines.length > 1 ? `${temaLines[0].slice(0, -1)}…` : temaLines[0];
+        ctx.fillText(displayTema, pad + 18, y + 48);
+
+        // Metadata line
+        ctx.fillStyle = '#6B7280';
+        ctx.font = '600 12px Inter, system-ui, sans-serif';
+        const meta = [];
+        if (s.localidad) meta.push(s.localidad);
+        if (s.oc) meta.push(`OC: ${s.oc}`);
+        if (s.presupuesto) meta.push(`Ppto: ${s.presupuesto}`);
+        if (s.sesiones) meta.push(`${s.sesiones} ses.${s.pptes ? ` (${s.pptes} pptes)` : ''}`);
+        ctx.fillText(meta.join('  •  '), pad + 18, y + 70);
+
+        y += rowH + 12;
+      });
+
+      if (extraCount > 0) {
+        ctx.fillStyle = '#6B7280';
+        ctx.font = '700 13px Inter, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`+ ${extraCount} servicio${extraCount === 1 ? '' : 's'} adicional${extraCount === 1 ? '' : 'es'} en esta selección`, W / 2, y + 22);
+        ctx.textAlign = 'left';
+        y += extraH;
+      }
+
+      // Footer
+      const fy = H - footerH;
+      ctx.fillStyle = '#111827';
+      ctx.fillRect(0, fy, W, footerH);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 16px Inter, system-ui, sans-serif';
+      const footerLeft = includeAmounts
+        ? `Total: ${filtered.length} servicios  ·  ${formatUSD(totalUsd)}`
+        : `Total disponibles: ${filtered.length} servicio${filtered.length === 1 ? '' : 's'}`;
+      ctx.fillText(footerLeft, pad, fy + 36);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.7)';
+      ctx.font = '500 12px Inter, system-ui, sans-serif';
+      ctx.fillText('Indíquenos fecha tentativa para programar y emitir su N° OSI.', pad, fy + 60);
+
+      lastGeneratedPngDataUrl = canvas.toDataURL('image/png');
+      lastGeneratedPngFilename = `SHA_KOF_${zone.replace(/[^a-zA-Z0-9]+/g, '_')}.png`;
+
+      document.getElementById('pngPreviewImg').src = lastGeneratedPngDataUrl;
+      const modal = document.getElementById('pngModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closePngModal() {
+      const modal = document.getElementById('pngModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function sharePNGCard() {
+      if (!lastGeneratedPngDataUrl) return;
+      try {
+        const res = await fetch(lastGeneratedPngDataUrl);
+        const blob = await res.blob();
+        const file = new File([blob], lastGeneratedPngFilename, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: 'Servicios Disponibles — SHA × Coca-Cola FEMSA',
+            text: `Resumen de servicios disponibles (${getActiveZoneLabel()}).`
+          });
+          return;
+        }
+      } catch (err) {
+        // Fallback to download if user cancels or browser doesn't support file sharing
+      }
+      downloadPNGCard();
+    }
+
+    function downloadPNGCard() {
+      if (!lastGeneratedPngDataUrl) return;
+      const a = document.createElement('a');
+      a.href = lastGeneratedPngDataUrl;
+      a.download = lastGeneratedPngFilename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('Tarjeta PNG descargada.');
+    }
+
     function openPlanModal(id) {
       const s = services.find(x => x.id === id);
       if (!s) return;
+
       document.getElementById('modalId').value = s.id;
-      document.getElementById('modalRegionLoc').textContent = `${normalizeRegion(s.region)} · ${s.localidad}`;
+      document.getElementById('modalRegionLoc').textContent = `${normalizeRegion(s.region)} · ${s.localidad || '-'}`;
       document.getElementById('modalAmount').textContent = formatUSD(s.monto);
-      document.getElementById('modalTema').textContent = s.tema;
-      document.getElementById('modalRefs').textContent = `Presupuesto: ${s.presupuesto || '-'} · OC: ${s.oc || '-'}`;
-      document.getElementById('modalFechaPlan').value = s.fechaPlan || '2027-01-15';
-      document.getElementById('modalOSI').value = s.osi || `OSI-2027-${Math.floor(100 + Math.random() * 899)}`;
+      document.getElementById('modalTema').textContent = s.tema || 'Servicio';
+      document.getElementById('modalRefs').textContent = `Ppto: ${s.presupuesto || '-'} · OC: ${s.oc || '-'}`;
+      document.getElementById('modalFechaPlan').value = s.fechaPlan || new Date().toISOString().split('T')[0];
+      document.getElementById('modalOSI').value = s.osi || '';
       document.getElementById('modalObs').value = s.observacion || '';
 
       const m = document.getElementById('planModal');
       m.classList.remove('hidden');
       m.classList.add('flex');
+      lucide.createIcons();
     }
 
     function closePlanModal() {
@@ -938,34 +1324,56 @@
           const data = new Uint8Array(evt.target.result);
           const wb = XLSX.read(data, { type: 'array' });
           const sheetName = wb.SheetNames.includes('BD_MADRE') ? 'BD_MADRE' : wb.SheetNames[0];
-          const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: '' });
+          const ws = wb.Sheets[sheetName];
+
+          // Auto-detect header row containing REGIÓN or ESTATUS
+          const matrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+          let headerRowIdx = 0;
+          for (let i = 0; i < Math.min(matrix.length, 15); i++) {
+            const rowStr = matrix[i].map(c => String(c).trim().toUpperCase());
+            if (rowStr.includes('REGIÓN') || rowStr.includes('REGION') || rowStr.includes('ESTATUS')) {
+              headerRowIdx = i;
+              break;
+            }
+          }
+
+          const rows = XLSX.utils.sheet_to_json(ws, { range: headerRowIdx, defval: '' });
 
           if (!rows.length) {
             showToast('El Excel no contiene filas.');
             return;
           }
 
-          services = rows.map((r, i) => ({
-            id: i + 1,
-            anio: r['AÑO'] || 2027,
-            mes: r['MES'] || '',
-            region: normalizeRegion(r['REGIÓN'] || r['REGION']),
-            localidad: String(r['LOCALIDAD'] || '').trim(),
-            tipo: String(r['TIPO DE SERVICIO SHA'] || 'CAPACITACIÓN').trim().toUpperCase(),
-            tema: String(r['DETALLE / TEMA'] || '').trim(),
-            presupuesto: String(r['N° PRESUPUESTO SHA'] || '').trim(),
-            sesiones: Number(r['SESIONES']) || 0,
-            pendientes: Number(r['PENDIENTES']) || 0,
-            pptes: Number(r['PPTES']) || 0,
-            monto: Number(String(r['MONTO ($)'] || 0).replace(/[^0-9.-]+/g, '')) || 0,
-            estatus: String(r['ESTATUS'] || 'POR PLANIFICAR').trim().toUpperCase(),
-            osi: String(r['N° OSI'] || '').trim(),
-            oc: String(r['N° OC'] || '').trim(),
-            llegadaOc: String(r['LLEGADA OC'] || '').trim(),
-            fechaPlan: String(r['FECHA PLANIFICACIÓN'] || '').trim(),
-            fechaEjec: String(r['FECHA EJECUCIÓN'] || '').trim(),
-            observacion: String(r['OBSERVACIÓN'] || '').trim()
-          }));
+          const cleanDate = (val) => {
+            const str = String(val || '').trim();
+            if (!str) return '';
+            // Fix obvious typo years like 20269 -> 2026
+            return str.replace(/(\d{4})\d+$/, '$1');
+          };
+
+          services = rows
+            .filter(r => r['DETALLE / TEMA'] || r['N° PRESUPUESTO SHA'] || r['REGIÓN'] || r['REGION'])
+            .map((r, i) => ({
+              id: i + 1,
+              anio: r['AÑO'] || 2027,
+              mes: r['MES'] || '',
+              region: normalizeRegion(r['REGIÓN'] || r['REGION']),
+              localidad: String(r['LOCALIDAD'] || '').trim(),
+              tipo: String(r['TIPO DE SERVICIO SHA'] || 'CAPACITACIÓN').trim().toUpperCase(),
+              tema: String(r['DETALLE / TEMA'] || '').trim(),
+              presupuesto: String(r['N° PRESUPUESTO SHA'] || '').trim(),
+              sesiones: Number(r['SESIONES']) || 0,
+              pendientes: Number(r['PENDIENTES']) || 0,
+              pptes: Number(r['PPTES']) || 0,
+              monto: Number(String(r['MONTO ($)'] || 0).replace(/[^0-9.-]+/g, '')) || 0,
+              estatus: String(r['ESTATUS'] || 'POR PLANIFICAR').trim().toUpperCase(),
+              osi: String(r['N° OSI'] || '').trim(),
+              oc: String(r['N° OC'] || '').trim(),
+              llegadaOc: cleanDate(r['LLEGADA OC']),
+              fechaPlan: cleanDate(r['FECHA PLANIFICACIÓN']),
+              fechaEjec: cleanDate(r['FECHA EJECUCIÓN']),
+              observacion: String(r['OBSERVACIÓN'] || '').trim()
+            }));
 
           saveData();
           selectedRegion = 'TODAS';
