@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#F40009" />
+  <title>SHA × Coca-Cola FEMSA — Planificador 2027</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- SheetJS for real Excel Import/Export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            coke: {
+              red: '#F40009',
+              dark: '#D60008',
+              soft: '#FFF1F2',
+              border: '#FECDD3'
+            },
+            canvas: '#F4F5F7',
+            charcoal: '#1A1A1A'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #E5E7EB;
+      color: #1A1A1A;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Hide scrollbars cleanly for horizontal pill strips */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Mobile Phone Mockup Frame on Desktop */
+    .phone-frame {
+      width: 412px;
+      max-width: 100%;
+      height: 820px;
+      max-height: calc(100vh - 96px);
+      border-radius: 40px;
+      border: 10px solid #1A1A1A;
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      background-color: #F4F5F7;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: all 0.25s ease;
+    }
+
+    /* Desktop Expanded Mode */
+    .desktop-frame {
+      width: 100%;
+      max-width: 1200px;
+      min-height: calc(100vh - 96px);
+      border-radius: 20px;
+      border: 1px solid #E5E7EB;
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.08);
+      background-color: #F4F5F7;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: all 0.25s ease;
+    }
+
+    @media (max-width: 640px) {
+      body { background-color: #F4F5F7; }
+      .phone-frame, .desktop-frame {
+        width: 100%;
+        height: 100vh;
+        max-height: 100vh;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      #demoTopBar { display: none; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start">
+
+  <!-- DESKTOP DEMO BAR: Toggle Mobile Phone Frame vs Full PC View -->
+  <div id="demoTopBar" class="w-full bg-white border-b border-gray-200 px-4 py-2.5 flex items-center justify-between sticky top-0 z-40">
+    <div class="flex items-center gap-2.5">
+      <span class="bg-coke-red text-white font-extrabold text-xs px-2.5 py-1 rounded-md tracking-tight">SHA × KOF</span>
+      <span class="text-xs font-semibold text-gray-600 hidden sm:inline">Modo Demostración Ejecutiva — Planificador 2027</span>
+    </div>
+    <div class="flex items-center gap-1.5 bg-gray-100 p-1 rounded-xl border border-gray-200">
+      <button id="btnViewMobile" onclick="setViewMode('mobile')"
+        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-coke-red shadow-sm">
+        <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Vista Móvil
+      </button>
+      <button id="btnViewDesktop" onclick="setViewMode('desktop')"
+        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer text-gray-600 hover:text-charcoal">
+        <i data-lucide="monitor" class="w-3.5 h-3.5"></i> Vista PC
+      </button>
+    </div>
+  </div>
+
+  <!-- APP SHELL WRAPPER -->
+  <div class="w-full flex justify-center sm:py-4 sm:px-4 flex-1">
+    <div id="appShell" class="phone-frame">
+
+      <!-- STICKY APP HEADER -->
+      <header class="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between shrink-0 z-20">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-coke-red text-white font-extrabold text-xs flex items-center justify-center shadow-sm shrink-0">
+            KOF
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-sm font-extrabold text-charcoal truncate tracking-tight">SHA × Coca-Cola FEMSA</h1>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span class="text-[11px] font-semibold text-gray-500">Planificador 2027</span>
+            </div>
+          </div>
+        </div>
+        <button onclick="switchTab('oc')" title="Cargar Orden de Compra"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-coke-soft text-coke-red border border-coke-border text-[11px] font-bold hover:bg-coke-red hover:text-white transition cursor-pointer shrink-0">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>OC</span>
+        </button>
+      </header>
+
+      <!-- SCROLLABLE MAIN CONTENT AREA -->
+      <main id="appContent" class="flex-1 overflow-y-auto px-4 py-4 space-y-4 pb-24">
+
+        <!-- =============================================================== -->
+        <!-- TAB 1: INICIO (KPIs & REGIONES)                                 -->
+        <!-- =============================================================== -->
+        <section id="tab-inicio" class="space-y-4">
+          <!-- Welcome Banner -->
+          <div class="bg-gradient-to-br from-coke-red to-coke-dark text-white rounded-2xl p-4 shadow-md relative overflow-hidden">
+            <div class="relative z-10">
+              <span class="inline-block px-2 py-0.5 bg-white/20 rounded-full text-[10px] font-bold uppercase tracking-wider mb-1.5">Resumen Ejecutivo</span>
+              <h2 class="text-base font-extrabold leading-tight">Control de Servicios 2027</h2>
+              <p class="text-xs text-white/85 mt-1">Consulta disponibilidad por región, asocia nuevas OC y emite OSIs al instante.</p>
+            </div>
+            <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full bg-white/10"></div>
+          </div>
+
+          <!-- KPIs -->
+          <div id="homeKPIs" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Regions Header -->
+          <div class="flex items-center justify-between pt-1">
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-gray-500">Regiones Disponibles</h3>
+              <p class="text-[11px] text-gray-400">Toca una región para ver sus servicios pendientes</p>
+            </div>
+          </div>
+
+          <!-- Region Cards Grid -->
+          <div id="homeRegionGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 2: POR PLANIFICAR (REGION -> LOCALIDAD -> OSI)              -->
+        <!-- =============================================================== -->
+        <section id="tab-planificar" class="hidden space-y-3">
+          <!-- Horizontal Scrollable Region Pills -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="planRegionPills">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Search & Dropdown Filters -->
+          <div class="bg-white rounded-2xl border border-gray-200 p-3 shadow-sm space-y-2.5">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="planSearch" oninput="renderPlanList()"
+                placeholder="Buscar tema, presupuesto, OC, OSI..."
+                class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-canvas border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-coke-red/20 focus:border-coke-red" />
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <select id="planLocality" onchange="renderPlanList()"
+                class="text-xs font-semibold bg-canvas border border-gray-200 rounded-xl px-2.5 py-2 focus:outline-none focus:border-coke-red">
+                <option value="TODAS">Todas las localidades</option>
+              </select>
+
+              <select id="planStatus" onchange="renderPlanList()"
+                class="text-xs font-semibold bg-canvas border border-gray-200 rounded-xl px-2.5 py-2 focus:outline-none focus:border-coke-red">
+                <option value="POR PLANIFICAR">Por Planificar</option>
+                <option value="PRESUPUESTADO EN ESPERA DE OC">En Espera de OC</option>
+                <option value="EN PROCESO">En Proceso (OSI)</option>
+                <option value="EJECUTADO Y FACTURADO">Ejecutado y Facturado</option>
+                <option value="TODOS">Todos los estatus</option>
+              </select>
+
+              <select id="planType" onchange="renderPlanList()"
+                class="col-span-2 sm:col-span-1 text-xs font-semibold bg-canvas border border-gray-200 rounded-xl px-2.5 py-2 focus:outline-none focus:border-coke-red">
+                <option value="TODOS">Todos los tipos</option>
+                <option value="CAPACITACIÓN">Capacitación</option>
+                <option value="SERVICIO TÉCNICO">Servicio Técnico</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Count Summary -->
+          <div class="flex items-center justify-between px-1">
+            <span id="planCountSummary" class="text-xs font-bold text-gray-500">0 servicios</span>
+          </div>
+
+          <!-- Mobile-Friendly Cards List -->
+          <div id="planCardsList" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 3: CARGAR OC (AUTO-MATCH INTELIGENTE)                       -->
+        <!-- =============================================================== -->
+        <section id="tab-oc" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm space-y-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-coke-soft text-coke-red flex items-center justify-center shrink-0">
+                <i data-lucide="sparkles" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="text-sm font-extrabold text-charcoal leading-tight">Auto-Match de Orden de Compra</h2>
+                <p class="text-[11px] text-gray-500">Ingresa el monto y detectamos el presupuesto en espera de OC.</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-gray-500 mb-1">N° de Orden de Compra (OC)</label>
+                <input type="text" id="ocNumberInput" placeholder="Ej: 5500089123"
+                  class="w-full px-3 py-2.5 text-sm font-semibold bg-canvas border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-coke-red/20 focus:border-coke-red" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-gray-500 mb-1">Monto de la OC ($ USD)</label>
+                <input type="number" step="0.01" id="ocAmountInput" oninput="runAutoMatch()" placeholder="Ej: 500"
+                  class="w-full px-3 py-2.5 text-sm font-extrabold text-coke-red bg-canvas border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-coke-red/20 focus:border-coke-red" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-gray-500 mb-1">Fecha Llegada OC</label>
+                <input type="date" id="ocDateInput"
+                  class="w-full px-3 py-2.5 text-sm bg-canvas border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-coke-red/20 focus:border-coke-red" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-gray-500 mb-1">Filtro Región / Palabra (Opcional)</label>
+                <input type="text" id="ocKeywordInput" oninput="runAutoMatch()" placeholder="Ej: Oriente o Vial"
+                  class="w-full px-3 py-2.5 text-sm bg-canvas border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-coke-red/20 focus:border-coke-red" />
+              </div>
+            </div>
+
+            <button onclick="runAutoMatch()"
+              class="w-full py-2.5 bg-coke-red hover:bg-coke-dark text-white text-sm font-bold rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+              <i data-lucide="search-check" class="w-4 h-4"></i>
+              Buscar Coincidencias
+            </button>
+
+            <!-- Quick demo chips -->
+            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+              <span class="text-[10px] font-bold text-gray-400 uppercase">Probar monto:</span>
+              <button onclick="fillDemoOC(500)" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-gray-100 hover:bg-coke-soft hover:text-coke-red transition cursor-pointer">$500</button>
+              <button onclick="fillDemoOC(597.80)" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-gray-100 hover:bg-coke-soft hover:text-coke-red transition cursor-pointer">$597.80</button>
+              <button onclick="fillDemoOC(1015.60)" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-gray-100 hover:bg-coke-soft hover:text-coke-red transition cursor-pointer">$1,015.60</button>
+              <button onclick="fillDemoOC(1950)" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-gray-100 hover:bg-coke-soft hover:text-coke-red transition cursor-pointer">$1,950</button>
+            </div>
+          </div>
+
+          <!-- Match Results Container -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-gray-500">Presupuestos en Espera de OC</h3>
+              <span id="matchCountBadge" class="text-[11px] font-bold text-gray-400"></span>
+            </div>
+            <div id="matchResultsList" class="space-y-2.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 4: DATOS (EXCEL IMPORT/EXPORT & ROADMAP)                    -->
+        <!-- =============================================================== -->
+        <section id="tab-datos" class="hidden space-y-4">
+          <!-- Sync Actions Card -->
+          <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm space-y-3">
+            <h2 class="text-sm font-extrabold text-charcoal">Base de Datos Excel (BD_MADRE)</h2>
+            <p class="text-xs text-gray-500">Carga tu archivo <span class="font-semibold text-charcoal">.xlsx</span> actualizado o exporta todos los cambios realizados en la app.</p>
+
+            <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" class="hidden" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              <button onclick="document.getElementById('excelFileInput').click()"
+                class="w-full py-3 px-4 bg-white border-2 border-dashed border-coke-border hover:border-coke-red text-coke-red rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer">
+                <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                Importar Excel (.xlsx)
+              </button>
+
+              <button onclick="exportToExcel()"
+                class="w-full py-3 px-4 bg-coke-red hover:bg-coke-dark text-white rounded-xl font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition cursor-pointer">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                Exportar Excel Actualizado
+              </button>
+            </div>
+
+            <div class="pt-2 border-t border-gray-100 flex items-center justify-between text-xs">
+              <span id="dbStatsText" class="text-gray-500 font-medium">0 registros en memoria</span>
+              <button onclick="resetDemoData()" class="text-gray-400 hover:text-coke-red font-semibold flex items-center gap-1 cursor-pointer">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Restaurar Demo
+              </button>
+            </div>
+          </div>
+
+          <!-- Future Roadmap Card: Portal Cliente -->
+          <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm relative overflow-hidden">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-charcoal text-white flex items-center justify-center shrink-0">
+                <i data-lucide="users" class="w-5 h-5"></i>
+              </div>
+              <div class="space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-sm font-extrabold text-charcoal">Portal Cliente</h3>
+                  <span class="px-2 py-0.5 bg-coke-soft text-coke-red text-[10px] font-bold uppercase rounded-full">Próximamente 2027</span>
+                </div>
+                <p class="text-xs text-gray-500 leading-relaxed">
+                  En la siguiente fase (conexión en la nube), cada cliente de Coca-Cola FEMSA podrá iniciar sesión para consultar sus propias Órdenes de Compra disponibles y solicitar fechas directamente.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- BOTTOM NAVIGATION BAR (4 TABS) -->
+      <nav class="bg-white border-t border-gray-200 px-2 py-1.5 grid grid-cols-4 gap-1 shrink-0 z-20">
+        <button onclick="switchTab('inicio')" data-tab="inicio"
+          class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-coke-red bg-coke-soft/70 transition cursor-pointer">
+          <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+          <span class="text-[10px] font-bold mt-0.5">Inicio</span>
+        </button>
+
+        <button onclick="switchTab('planificar')" data-tab="planificar"
+          class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-gray-400 hover:text-charcoal transition cursor-pointer">
+          <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+          <span class="text-[10px] font-bold mt-0.5">Por Planificar</span>
+        </button>
+
+        <button onclick="switchTab('oc')" data-tab="oc"
+          class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-gray-400 hover:text-charcoal transition cursor-pointer">
+          <i data-lucide="file-plus-2" class="w-5 h-5"></i>
+          <span class="text-[10px] font-bold mt-0.5">Cargar OC</span>
+        </button>
+
+        <button onclick="switchTab('datos')" data-tab="datos"
+          class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-gray-400 hover:text-charcoal transition cursor-pointer">
+          <i data-lucide="database" class="w-5 h-5"></i>
+          <span class="text-[10px] font-bold mt-0.5">Datos</span>
+        </button>
+      </nav>
+
+      <!-- MODAL: PLANIFICAR -> CONVERTIR A OSI -->
+      <div id="planModal" class="hidden absolute inset-0 z-50 bg-black/50 backdrop-blur-xs items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden animate-in slide-in-from-bottom duration-200">
+          <div class="bg-coke-red text-white px-5 py-4 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-extrabold">Planificar → Convertir a OSI</h3>
+              <p class="text-[11px] text-white/80">Asigna la fecha programada y su cédula</p>
+            </div>
+            <button onclick="closePlanModal()" class="p-1 rounded-lg hover:bg-white/20 transition cursor-pointer">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+
+          <form onsubmit="savePlanModal(event)" class="p-5 space-y-3.5">
+            <div class="bg-canvas rounded-xl p-3 border border-gray-200 space-y-1">
+              <div class="flex items-center justify-between text-[11px] font-bold text-gray-500">
+                <span id="modalRegionLoc">REGION · LOCALIDAD</span>
+                <span id="modalAmount" class="text-coke-red">$0</span>
+              </div>
+              <div id="modalTema" class="text-xs font-bold text-charcoal leading-snug">Tema</div>
+              <div id="modalRefs" class="text-[11px] text-gray-500">Presupuesto · OC</div>
+            </div>
+
+            <input type="hidden" id="modalId" />
+
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-gray-600 mb-1">Fecha Planificación *</label>
+              <input type="date" id="modalFechaPlan" required
+                class="w-full px-3 py-2.5 text-sm border border-gray-300 rounded-xl focus:outline-none focus:border-coke-red" />
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-gray-600 mb-1">N° OSI (Cédula del Servicio) *</label>
+              <input type="text" id="modalOSI" required placeholder="Ej: OSI-2027-0145"
+                class="w-full px-3 py-2.5 text-sm font-bold uppercase border border-gray-300 rounded-xl focus:outline-none focus:border-coke-red" />
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-gray-600 mb-1">Observación (Opcional)</label>
+              <textarea id="modalObs" rows="2" placeholder="Detalles logísticos o contacto en planta..."
+                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:outline-none focus:border-coke-red resize-none"></textarea>
+            </div>
+
+            <div class="flex items-center gap-2 pt-1">
+              <button type="button" onclick="closePlanModal()"
+                class="flex-1 py-2.5 bg-gray-100 text-gray-700 font-bold text-xs rounded-xl hover:bg-gray-200 transition cursor-pointer">
+                Cancelar
+              </button>
+              <button type="submit"
+                class="flex-[2] py-2.5 bg-coke-red text-white font-bold text-xs rounded-xl hover:bg-coke-dark shadow-sm transition cursor-pointer">
+                Confirmar y Emitir OSI
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- TOAST NOTIFICATION -->
+      <div id="toast" class="hidden absolute bottom-20 left-4 right-4 z-50 bg-charcoal text-white px-4 py-3 rounded-2xl shadow-xl items-center gap-2.5 text-xs font-semibold">
+        <div class="w-6 h-6 rounded-full bg-coke-red flex items-center justify-center shrink-0">
+          <i data-lucide="check" class="w-3.5 h-3.5 text-white"></i>
+        </div>
+        <span id="toastText" class="flex-1">Listo</span>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATA & STATE
+    // =========================================================================
+    const STORAGE_KEY = 'sha_kof_pwa_2027_v2';
+    const REGIONS_ORDER = [
+      'ORIENTE', 'CAPITAL', 'OCCIDENTE', 'CENTRAL',
+      'PLANTA VALENCIA', 'PLANTA BARCELONA', 'PLANTA MARACAIBO'
+    ];
+
+    const SAMPLE_DATA = [
+      { id: 1, anio: 2027, mes: 'NOVIEMBRE', region: 'ORIENTE', localidad: 'Barcelona', tipo: 'CAPACITACIÓN', tema: 'Uso y Manejo de Extintores', presupuesto: 'P-2026-1102', sesiones: 1, pendientes: 1, pptes: 15, monto: 500.00, estatus: 'PRESUPUESTADO EN ESPERA DE OC', osi: '', oc: '', llegadaOc: '', fechaPlan: '', fechaEjec: '', observacion: 'Enviado a compras en noviembre.' },
+      { id: 2, anio: 2027, mes: 'NOVIEMBRE', region: 'CAPITAL', localidad: 'La Yaguara', tipo: 'CAPACITACIÓN', tema: 'Seguridad Vial y Manejo Defensivo', presupuesto: 'P-2026-1118', sesiones: 1, pendientes: 1, pptes: 18, monto: 597.80, estatus: 'PRESUPUESTADO EN ESPERA DE OC', osi: '', oc: '', llegadaOc: '', fechaPlan: '', fechaEjec: '', observacion: '' },
+      { id: 3, anio: 2027, mes: 'DICIEMBRE', region: 'PLANTA VALENCIA', localidad: 'Valencia', tipo: 'SERVICIO TÉCNICO', tema: 'Inspección de Montacargas (2 unidades)', presupuesto: 'P-2026-1204', sesiones: 1, pendientes: 1, pptes: 2, monto: 1015.60, estatus: 'PRESUPUESTADO EN ESPERA DE OC', osi: '', oc: '', llegadaOc: '', fechaPlan: '', fechaEjec: '', observacion: 'Esperando liberación SAP.' },
+      { id: 4, anio: 2027, mes: 'DICIEMBRE', region: 'OCCIDENTE', localidad: 'Barquisimeto', tipo: 'CAPACITACIÓN', tema: 'Operación Segura de Montacargas', presupuesto: 'P-2026-1215', sesiones: 2, pendientes: 2, pptes: 24, monto: 1950.00, estatus: 'PRESUPUESTADO EN ESPERA DE OC', osi: '', oc: '', llegadaOc: '', fechaPlan: '', fechaEjec: '', observacion: '' },
+      { id: 5, anio: 2027, mes: 'DICIEMBRE', region: 'CENTRAL', localidad: 'Maracay', tipo: 'CAPACITACIÓN', tema: 'Primeros Auxilios Básicos', presupuesto: 'P-2026-1220', sesiones: 1, pendientes: 1, pptes: 16, monto: 520.00, estatus: 'PRESUPUESTADO EN ESPERA DE OC', osi: '', oc: '', llegadaOc: '', fechaPlan: '', fechaEjec: '', observacion: 'Monto similar para probar ±10%.' },
+      { id: 6, anio: 2027, mes: 'ENERO', region: 'ORIENTE', localidad: 'Puerto Ordaz', tipo: 'SERVICIO TÉCNICO', tema: 'Certificación de Grúas y Sistemas de Izaje', presupuesto: 'P-2027-0104', sesiones: 1, pendientes: 1, pptes: 4, monto: 2450.00, estatus: 'POR PLANIFICAR', osi: '', oc: '5500081201', llegadaOc: '2026-12-08', fechaPlan: '', fechaEjec: '', observacion: 'Prioridad Q1.' },
+      { id: 7, anio: 2027, mes: 'ENERO', region: 'ORIENTE', localidad: 'Maturín', tipo: 'CAPACITACIÓN', tema: 'Trabajos en Altura y Uso de Arneses', presupuesto: 'P-2027-0112', sesiones: 1, pendientes: 1, pptes: 16, monto: 1280.00, estatus: 'POR PLANIFICAR', osi: '', oc: '5500081244', llegadaOc: '2026-12-10', fechaPlan: '', fechaEjec: '', observacion: '' },
+      { id: 8, anio: 2027, mes: 'ENERO', region: 'CAPITAL', localidad: 'Guarenas', tipo: 'CAPACITACIÓN', tema: 'Liderazgo en Seguridad Industrial', presupuesto: 'P-2027-0201', sesiones: 2, pendientes: 2, pptes: 32, monto: 2800.00, estatus: 'POR PLANIFICAR', osi: '', oc: '5500081311', llegadaOc: '2026-12-05', fechaPlan: '', fechaEjec: '', observacion: 'Auditorio disponible.' },
+      { id: 9, anio: 2027, mes: 'ENERO', region: 'OCCIDENTE', localidad: 'Valera', tipo: 'CAPACITACIÓN', tema: 'Manejo Defensivo para Rutas de Distribución', presupuesto: 'P-2027-0302', sesiones: 1, pendientes: 1, pptes: 20, monto: 1450.00, estatus: 'POR PLANIFICAR', osi: '', oc: '5500081402', llegadaOc: '2026-12-09', fechaPlan: '', fechaEjec: '', observacion: '' },
+      { id: 10, anio: 2027, mes: 'ENERO', region: 'CENTRAL', localidad: 'San Carlos', tipo: 'CAPACITACIÓN', tema: 'Manejo de Materiales Peligrosos (MATPEL)', presupuesto: 'P-2027-0401', sesiones: 2, pendientes: 2, pptes: 22, monto: 2100.00, estatus: 'POR PLANIFICAR', osi: '', oc: '5500081501', llegadaOc: '2026-12-07', fechaPlan: '', fechaEjec: '', observacion: '' },
+      { id: 11, anio: 2027, mes: 'ENERO', region: 'PLANTA VALENCIA', localidad: 'Valencia', tipo: 'CAPACITACIÓN', tema: 'Bloqueo y Etiquetado de Energías (LOTO)', presupuesto: 'P-2027-0501', sesiones: 2, pendientes: 2, pptes: 30, monto: 2950.00, estatus: 'POR PLANIFICAR', osi: '', oc: '5500081610', llegadaOc: '2026-12-06', fechaPlan: '', fechaEjec: '', observacion: '' },
+      { id: 12, anio: 2027, mes: 'ENERO', region: 'PLANTA BARCELONA', localidad: 'Barcelona', tipo: 'SERVICIO TÉCNICO', tema: 'Medición de Iluminación y Ruido Ocupacional', presupuesto: 'P-2027-0602', sesiones: 2, pendientes: 2, pptes: 8, monto: 3650.00, estatus: 'POR PLANIFICAR', osi: '', oc: '5500081701', llegadaOc: '2026-12-04', fechaPlan: '', fechaEjec: '', observacion: '' },
+      { id: 13, anio: 2027, mes: 'ENERO', region: 'PLANTA MARACAIBO', localidad: 'Maracaibo', tipo: 'CAPACITACIÓN', tema: 'Prevención de Riesgos Eléctricos', presupuesto: 'P-2027-0703', sesiones: 2, pendientes: 2, pptes: 20, monto: 3100.00, estatus: 'POR PLANIFICAR', osi: '', oc: '5500081802', llegadaOc: '2026-12-09', fechaPlan: '', fechaEjec: '', observacion: '' },
+      { id: 14, anio: 2027, mes: 'ENERO', region: 'PLANTA BARCELONA', localidad: 'Barcelona', tipo: 'CAPACITACIÓN', tema: 'Espacios Confinados y Rescate', presupuesto: 'P-2027-0609', sesiones: 2, pendientes: 0, pptes: 16, monto: 2600.00, estatus: 'EN PROCESO', osi: 'OSI-2027-0018', oc: '5500081004', llegadaOc: '2026-11-22', fechaPlan: '2027-01-12', fechaEjec: '', observacion: 'Instructor asignado.' },
+      { id: 15, anio: 2026, mes: 'DICIEMBRE', region: 'PLANTA MARACAIBO', localidad: 'Maracaibo', tipo: 'CAPACITACIÓN', tema: 'Uso Correcto de EPP', presupuesto: 'P-2026-0992', sesiones: 1, pendientes: 0, pptes: 25, monto: 980.00, estatus: 'EJECUTADO Y FACTURADO', osi: 'OSI-2026-0340', oc: '5500079912', llegadaOc: '2026-10-28', fechaPlan: '2026-11-18', fechaEjec: '2026-11-18', observacion: '' }
+    ];
+
+    let services = [];
+    let selectedRegion = 'TODAS';
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        services = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(SAMPLE_DATA));
+      } catch (e) {
+        services = JSON.parse(JSON.stringify(SAMPLE_DATA));
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(services));
+    }
+
+    function resetDemoData() {
+      services = JSON.parse(JSON.stringify(SAMPLE_DATA));
+      saveData();
+      selectedRegion = 'TODAS';
+      renderAll();
+      showToast('Datos de demostración restaurados.');
+    }
+
+    // =========================================================================
+    // VIEW & NAVIGATION HELPERS
+    // =========================================================================
+    function setViewMode(mode) {
+      const shell = document.getElementById('appShell');
+      const btnM = document.getElementById('btnViewMobile');
+      const btnD = document.getElementById('btnViewDesktop');
+
+      if (mode === 'desktop') {
+        shell.className = 'desktop-frame';
+        btnD.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-coke-red shadow-sm';
+        btnM.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer text-gray-600 hover:text-charcoal';
+      } else {
+        shell.className = 'phone-frame';
+        btnM.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-coke-red shadow-sm';
+        btnD.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer text-gray-600 hover:text-charcoal';
+      }
+    }
+
+    function switchTab(tab) {
+      ['inicio', 'planificar', 'oc', 'datos'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = `nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition cursor-pointer ${
+          active ? 'text-coke-red bg-coke-soft/70' : 'text-gray-400 hover:text-charcoal'
+        }`;
+      });
+      document.getElementById('appContent').scrollTop = 0;
+      if (tab === 'planificar') {
+        renderPlanRegionPills();
+        populateLocalities();
+        renderPlanList();
+      } else if (tab === 'oc') {
+        runAutoMatch();
+      } else if (tab === 'datos') {
+        document.getElementById('dbStatsText').textContent = `${services.length} registros guardados en memoria`;
+      }
+      lucide.createIcons();
+    }
+
+    function normalizeRegion(r) {
+      return r ? String(r).trim().toUpperCase() : 'SIN REGIÓN';
+    }
+
+    function formatUSD(v) {
+      return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Number(v) || 0);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      t.classList.remove('hidden');
+      t.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        t.classList.add('hidden');
+        t.classList.remove('flex');
+      }, 3200);
+    }
+
+    function getStatusBadgeClass(estatus) {
+      if (estatus === 'POR PLANIFICAR') return 'bg-coke-soft text-coke-red border border-coke-border';
+      if (estatus === 'EN PROCESO') return 'bg-amber-50 text-amber-700 border border-amber-200';
+      if (estatus === 'PRESUPUESTADO EN ESPERA DE OC') return 'bg-slate-100 text-slate-600 border border-slate-200';
+      return 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+    }
+
+    // =========================================================================
+    // TAB 1: INICIO
+    // =========================================================================
+    function renderHome() {
+      const porPlan = services.filter(s => s.estatus === 'POR PLANIFICAR');
+      const esperaOC = services.filter(s => s.estatus === 'PRESUPUESTADO EN ESPERA DE OC');
+      const enProc = services.filter(s => s.estatus === 'EN PROCESO');
+
+      const sumPlan = porPlan.reduce((a, b) => a + (Number(b.monto) || 0), 0);
+      const sumEspera = esperaOC.reduce((a, b) => a + (Number(b.monto) || 0), 0);
+
+      document.getElementById('homeKPIs').innerHTML = `
+        <div class="bg-white rounded-2xl border border-gray-200 border-l-4 border-l-coke-red p-3.5 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase text-gray-500">Por Planificar</p>
+            <p class="text-2xl font-extrabold text-charcoal leading-tight mt-0.5">${porPlan.length}</p>
+            <p class="text-xs font-bold text-coke-red mt-0.5">${formatUSD(sumPlan)}</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-coke-soft text-coke-red flex items-center justify-center shrink-0">
+            <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-gray-200 border-l-4 border-l-slate-400 p-3.5 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase text-gray-500">En Espera de OC</p>
+            <p class="text-2xl font-extrabold text-charcoal leading-tight mt-0.5">${esperaOC.length}</p>
+            <p class="text-xs font-semibold text-gray-500 mt-0.5">${formatUSD(sumEspera)}</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+            <i data-lucide="hourglass" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-gray-200 border-l-4 border-l-amber-500 p-3.5 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase text-gray-500">En Proceso / OSI</p>
+            <p class="text-2xl font-extrabold text-charcoal leading-tight mt-0.5">${enProc.length}</p>
+            <p class="text-[11px] text-gray-400 mt-0.5">Con fecha asignada</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <i data-lucide="file-check-2" class="w-5 h-5"></i>
+          </div>
+        </div>
+      `;
+
+      const uniqueRegions = Array.from(new Set([...REGIONS_ORDER, ...services.map(s => normalizeRegion(s.region))]))
+        .filter(r => r !== 'SIN REGIÓN');
+
+      document.getElementById('homeRegionGrid').innerHTML = uniqueRegions.map(reg => {
+        const items = porPlan.filter(s => normalizeRegion(s.region) === reg);
+        const usd = items.reduce((a, b) => a + (Number(b.monto) || 0), 0);
+        return `
+          <button onclick="jumpToRegion('${reg.replace(/'/g, "\\'")}')"
+            class="bg-white hover:border-coke-red active:scale-[0.98] transition rounded-2xl border border-gray-200 p-3 shadow-sm text-left flex flex-col justify-between min-h-[86px] cursor-pointer">
+            <div class="flex items-center justify-between gap-1 w-full">
+              <span class="text-[11px] font-extrabold text-charcoal truncate">${reg}</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${items.length > 0 ? 'bg-coke-soft text-coke-red' : 'bg-gray-100 text-gray-400'}">
+                ${items.length}
+              </span>
+            </div>
+            <div class="mt-2">
+              <p class="text-sm font-extrabold text-charcoal">${formatUSD(usd)}</p>
+              <p class="text-[10px] text-gray-400">por planificar</p>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function jumpToRegion(reg) {
+      selectedRegion = reg;
+      document.getElementById('planStatus').value = 'POR PLANIFICAR';
+      switchTab('planificar');
+    }
+
+    // =========================================================================
+    // TAB 2: POR PLANIFICAR
+    // =========================================================================
+    function renderPlanRegionPills() {
+      const uniqueRegions = ['TODAS', ...Array.from(new Set([...REGIONS_ORDER, ...services.map(s => normalizeRegion(s.region))]))
+        .filter(r => r !== 'SIN REGIÓN')];
+
+      document.getElementById('planRegionPills').innerHTML = uniqueRegions.map(reg => {
+        const active = selectedRegion === reg;
+        return `
+          <button onclick="selectPlanRegion('${reg.replace(/'/g, "\\'")}')"
+            class="px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition shrink-0 cursor-pointer ${
+              active ? 'bg-coke-red text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600'
+            }">
+            ${reg === 'TODAS' ? 'Todas' : reg}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectPlanRegion(reg) {
+      selectedRegion = reg;
+      renderPlanRegionPills();
+      populateLocalities();
+      renderPlanList();
+    }
+
+    function populateLocalities() {
+      const sel = document.getElementById('planLocality');
+      const scoped = selectedRegion === 'TODAS'
+        ? services
+        : services.filter(s => normalizeRegion(s.region) === selectedRegion);
+      const locs = Array.from(new Set(scoped.map(s => (s.localidad || '').trim()).filter(Boolean))).sort();
+      sel.innerHTML = `<option value="TODAS">Todas las localidades</option>` +
+        locs.map(l => `<option value="${l}">${l}</option>`).join('');
+    }
+
+    function renderPlanList() {
+      const loc = document.getElementById('planLocality').value;
+      const status = document.getElementById('planStatus').value;
+      const tipo = document.getElementById('planType').value;
+      const q = document.getElementById('planSearch').value.trim().toLowerCase();
+
+      const filtered = services.filter(s => {
+        if (selectedRegion !== 'TODAS' && normalizeRegion(s.region) !== selectedRegion) return false;
+        if (status !== 'TODOS' && s.estatus !== status) return false;
+        if (loc !== 'TODAS' && (s.localidad || '').trim() !== loc) return false;
+        if (tipo !== 'TODOS' && (s.tipo || '').toUpperCase() !== tipo) return false;
+        if (q) {
+          const hay = [s.tema, s.presupuesto, s.oc, s.osi, s.localidad, s.region].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const totalUsd = filtered.reduce((a, b) => a + (Number(b.monto) || 0), 0);
+      document.getElementById('planCountSummary').textContent = `${filtered.length} servicios · ${formatUSD(totalUsd)}`;
+
+      const list = document.getElementById('planCardsList');
+      if (!filtered.length) {
+        list.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-gray-200 p-8 text-center">
+            <p class="text-xs font-bold text-gray-500">No hay servicios con estos filtros.</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = filtered.map(s => `
+        <div class="bg-white rounded-2xl border border-gray-200 p-3.5 shadow-sm flex flex-col justify-between gap-2.5">
+          <div class="space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${getStatusBadgeClass(s.estatus)}">
+                ${s.estatus}
+              </span>
+              <span class="text-sm font-extrabold text-charcoal shrink-0">${formatUSD(s.monto)}</span>
+            </div>
+
+            <div class="text-xs font-bold text-charcoal leading-snug">${s.tema || 'Servicio'}</div>
+
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-gray-500">
+              <span class="font-bold text-gray-700">${normalizeRegion(s.region)}</span>
+              <span>•</span>
+              <span class="inline-flex items-center gap-0.5"><i data-lucide="map-pin" class="w-3 h-3 text-coke-red"></i>${s.localidad || '-'}</span>
+              <span>•</span>
+              <span>${s.presupuesto || '-'}</span>
+            </div>
+
+            ${s.oc ? `<div class="text-[11px] font-semibold text-gray-600">OC: <span class="text-charcoal">${s.oc}</span> ${s.osi ? ` · OSI: <span class="text-coke-red font-bold">${s.osi}</span>` : ''}</div>` : ''}
+          </div>
+
+          <div class="pt-2 border-t border-gray-100 flex items-center justify-between gap-2">
+            <span class="text-[10px] font-bold uppercase text-gray-400">${s.tipo || 'SERVICIO'}</span>
+            ${s.estatus === 'POR PLANIFICAR' ? `
+              <button onclick="openPlanModal(${s.id})"
+                class="px-3 py-1.5 bg-coke-red hover:bg-coke-dark text-white text-[11px] font-bold rounded-xl shadow-xs transition flex items-center gap-1 cursor-pointer">
+                <span>Planificar → OSI</span>
+              </button>
+            ` : s.estatus === 'PRESUPUESTADO EN ESPERA DE OC' ? `
+              <button onclick="quickJumpToOC(${s.monto})"
+                class="px-3 py-1.5 bg-slate-800 hover:bg-charcoal text-white text-[11px] font-bold rounded-xl transition cursor-pointer">
+                Asociar OC
+              </button>
+            ` : `
+              <span class="text-[11px] font-semibold text-gray-400">${s.fechaPlan || 'Listo'}</span>
+            `}
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // MODAL: PLANIFICAR -> OSI
+    // =========================================================================
+    function openPlanModal(id) {
+      const s = services.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById('modalId').value = s.id;
+      document.getElementById('modalRegionLoc').textContent = `${normalizeRegion(s.region)} · ${s.localidad}`;
+      document.getElementById('modalAmount').textContent = formatUSD(s.monto);
+      document.getElementById('modalTema').textContent = s.tema;
+      document.getElementById('modalRefs').textContent = `Presupuesto: ${s.presupuesto || '-'} · OC: ${s.oc || '-'}`;
+      document.getElementById('modalFechaPlan').value = s.fechaPlan || '2027-01-15';
+      document.getElementById('modalOSI').value = s.osi || `OSI-2027-${Math.floor(100 + Math.random() * 899)}`;
+      document.getElementById('modalObs').value = s.observacion || '';
+
+      const m = document.getElementById('planModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closePlanModal() {
+      const m = document.getElementById('planModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function savePlanModal(e) {
+      e.preventDefault();
+      const id = Number(document.getElementById('modalId').value);
+      const idx = services.findIndex(x => x.id === id);
+      if (idx === -1) return;
+
+      services[idx].fechaPlan = document.getElementById('modalFechaPlan').value;
+      services[idx].osi = document.getElementById('modalOSI').value.trim().toUpperCase();
+      services[idx].observacion = document.getElementById('modalObs').value.trim();
+      services[idx].estatus = 'EN PROCESO';
+
+      saveData();
+      closePlanModal();
+      renderAll();
+      showToast(`Servicio convertido a ${services[idx].osi} (En Proceso).`);
+    }
+
+    // =========================================================================
+    // TAB 3: CARGAR OC (AUTO-MATCH ENGINE)
+    // =========================================================================
+    function fillDemoOC(amount) {
+      document.getElementById('ocAmountInput').value = amount;
+      if (!document.getElementById('ocNumberInput').value) {
+        document.getElementById('ocNumberInput').value = `5500089${Math.floor(100 + Math.random() * 899)}`;
+      }
+      runAutoMatch();
+    }
+
+    function quickJumpToOC(amount) {
+      switchTab('oc');
+      fillDemoOC(amount);
+    }
+
+    function runAutoMatch() {
+      const targetAmount = parseFloat(document.getElementById('ocAmountInput').value);
+      const kw = document.getElementById('ocKeywordInput').value.trim().toLowerCase();
+      const pendingBudgets = services.filter(s => s.estatus === 'PRESUPUESTADO EN ESPERA DE OC');
+
+      let matches = pendingBudgets.map(s => {
+        const sMonto = Number(s.monto) || 0;
+        let matchType = 'all';
+        let score = 0;
+
+        if (!isNaN(targetAmount) && targetAmount > 0) {
+          const diff = Math.abs(sMonto - targetAmount);
+          const pct = diff / targetAmount;
+          if (diff < 0.01) {
+            matchType = 'exact';
+            score = 3;
+          } else if (pct <= 0.10) {
+            matchType = 'similar';
+            score = 2;
+          } else {
+            score = 0;
+          }
+        }
+
+        return { service: s, matchType, score };
+      });
+
+      if (kw) {
+        matches = matches.filter(m => {
+          const hay = [m.service.region, m.service.localidad, m.service.tema, m.service.presupuesto].join(' ').toLowerCase();
+          return hay.includes(kw);
+        });
+      }
+
+      if (!isNaN(targetAmount) && targetAmount > 0) {
+        matches = matches.filter(m => m.score > 0).sort((a, b) => b.score - a.score);
+      }
+
+      document.getElementById('matchCountBadge').textContent = `${matches.length} resultado${matches.length === 1 ? '' : 's'}`;
+
+      const container = document.getElementById('matchResultsList');
+      if (!matches.length) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-gray-200 p-6 text-center">
+            <p class="text-xs font-bold text-gray-500">No se encontraron presupuestos con ese monto (±10%).</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = matches.map(({ service: s, matchType }) => {
+        const badge = matchType === 'exact'
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Coincidencia exacta</span>`
+          : matchType === 'similar'
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">≈ Monto similar (±10%)</span>`
+            : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gray-100 text-gray-500">En espera de OC</span>`;
+
+        return `
+          <div class="bg-white rounded-2xl border ${matchType === 'exact' ? 'border-emerald-300' : 'border-gray-200'} p-3.5 shadow-sm space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              ${badge}
+              <span class="text-sm font-extrabold text-charcoal">${formatUSD(s.monto)}</span>
+            </div>
+            <div class="text-xs font-bold text-charcoal">${s.tema}</div>
+            <div class="text-[11px] text-gray-500 flex flex-wrap gap-x-2">
+              <span class="font-bold text-gray-700">${normalizeRegion(s.region)}</span>
+              <span>•</span>
+              <span>${s.localidad}</span>
+              <span>•</span>
+              <span>${s.presupuesto}</span>
+              <span>•</span>
+              <span>${s.mes || ''}</span>
+            </div>
+            <button onclick="attachOCToBudget(${s.id})"
+              class="w-full py-2 mt-1 bg-coke-red hover:bg-coke-dark text-white text-xs font-bold rounded-xl transition cursor-pointer">
+              Asociar OC aquí → Pasar a Por Planificar
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function attachOCToBudget(id) {
+      const ocNum = document.getElementById('ocNumberInput').value.trim();
+      const ocDate = document.getElementById('ocDateInput').value || new Date().toISOString().split('T')[0];
+
+      if (!ocNum) {
+        showToast('Ingresa primero el N° de Orden de Compra (OC).');
+        document.getElementById('ocNumberInput').focus();
+        return;
+      }
+
+      const idx = services.findIndex(x => x.id === id);
+      if (idx === -1) return;
+
+      services[idx].oc = ocNum;
+      services[idx].llegadaOc = ocDate;
+      services[idx].estatus = 'POR PLANIFICAR';
+
+      saveData();
+      document.getElementById('ocNumberInput').value = '';
+      document.getElementById('ocAmountInput').value = '';
+      renderAll();
+      runAutoMatch();
+      showToast(`OC ${ocNum} asociada a ${services[idx].presupuesto}. ¡Lista para planificar!`);
+    }
+
+    // =========================================================================
+    // TAB 4: EXCEL IMPORT & EXPORT (SheetJS)
+    // =========================================================================
+    document.getElementById('excelFileInput').addEventListener('change', function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        try {
+          const data = new Uint8Array(evt.target.result);
+          const wb = XLSX.read(data, { type: 'array' });
+          const sheetName = wb.SheetNames.includes('BD_MADRE') ? 'BD_MADRE' : wb.SheetNames[0];
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: '' });
+
+          if (!rows.length) {
+            showToast('El Excel no contiene filas.');
+            return;
+          }
+
+          services = rows.map((r, i) => ({
+            id: i + 1,
+            anio: r['AÑO'] || 2027,
+            mes: r['MES'] || '',
+            region: normalizeRegion(r['REGIÓN'] || r['REGION']),
+            localidad: String(r['LOCALIDAD'] || '').trim(),
+            tipo: String(r['TIPO DE SERVICIO SHA'] || 'CAPACITACIÓN').trim().toUpperCase(),
+            tema: String(r['DETALLE / TEMA'] || '').trim(),
+            presupuesto: String(r['N° PRESUPUESTO SHA'] || '').trim(),
+            sesiones: Number(r['SESIONES']) || 0,
+            pendientes: Number(r['PENDIENTES']) || 0,
+            pptes: Number(r['PPTES']) || 0,
+            monto: Number(String(r['MONTO ($)'] || 0).replace(/[^0-9.-]+/g, '')) || 0,
+            estatus: String(r['ESTATUS'] || 'POR PLANIFICAR').trim().toUpperCase(),
+            osi: String(r['N° OSI'] || '').trim(),
+            oc: String(r['N° OC'] || '').trim(),
+            llegadaOc: String(r['LLEGADA OC'] || '').trim(),
+            fechaPlan: String(r['FECHA PLANIFICACIÓN'] || '').trim(),
+            fechaEjec: String(r['FECHA EJECUCIÓN'] || '').trim(),
+            observacion: String(r['OBSERVACIÓN'] || '').trim()
+          }));
+
+          saveData();
+          selectedRegion = 'TODAS';
+          renderAll();
+          document.getElementById('dbStatsText').textContent = `${services.length} registros cargados`;
+          showToast(`Excel importado: ${services.length} registros listos.`);
+        } catch (err) {
+          showToast('Error al leer el Excel. Verifica el formato.');
+        } finally {
+          e.target.value = '';
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    });
+
+    function exportToExcel() {
+      const exportRows = services.map(s => ({
+        'AÑO': s.anio,
+        'MES': s.mes,
+        'REGIÓN': normalizeRegion(s.region),
+        'LOCALIDAD': s.localidad,
+        'TIPO DE SERVICIO SHA': s.tipo,
+        'DETALLE / TEMA': s.tema,
+        'N° PRESUPUESTO SHA': s.presupuesto,
+        'SESIONES': s.sesiones,
+        'PENDIENTES': s.pendientes,
+        'PPTES': s.pptes,
+        'MONTO ($)': s.monto,
+        'ESTATUS': s.estatus,
+        'N° OSI': s.osi,
+        'N° OC': s.oc,
+        'LLEGADA OC': s.llegadaOc,
+        'FECHA PLANIFICACIÓN': s.fechaPlan,
+        'FECHA EJECUCIÓN': s.fechaEjec,
+        'OBSERVACIÓN': s.observacion
+      }));
+
+      const ws = XLSX.utils.json_to_sheet(exportRows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'BD_MADRE');
+      XLSX.writeFile(wb, 'SHA_KOF_Planificador_2027_Actualizado.xlsx');
+      showToast('Excel exportado correctamente.');
+    }
+
+    function renderAll() {
+      renderHome();
+      renderPlanRegionPills();
+      populateLocalities();
+      renderPlanList();
+      document.getElementById('dbStatsText').textContent = `${services.length} registros guardados en memoria`;
+      lucide.createIcons();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      document.getElementById('ocDateInput').value = new Date().toISOString().split('T')[0];
+      renderAll();
+    });
+  </script>
+</body>
+</html>
